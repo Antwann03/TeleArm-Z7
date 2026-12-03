@@ -39,19 +39,17 @@ The design splits tasks across the Zynq-7000's PS-PL architecture: the PL handle
 | Signal | Direction | Pmod Pin | FPGA Pin | Connects To |
 |--------|-----------|----------|----------|-------------|
 | clk | Input | Onboard | K17 | 125 MHz system clock |
-| rst | Input | Onboard (BTN0) | K18 | Reset button |
-| pot_base_p / pot_base_n | Input (analog) | JA1 / JA7 | N15 / N16 | Lead arm base pot wiper / GND |
-| pot_shoulder_p / pot_shoulder_n | Input (analog) | JA2 / JA8 | L14 / L15 | Lead arm shoulder pot wiper / GND |
-| pot_elbow_p / pot_elbow_n | Input (analog) | JA3 / JA9 | K16 / J16 | Lead arm elbow pot wiper / GND |
-| pot_wrist_p / pot_wrist_n | Input (analog) | JA4 / JA10 | K14 / J14 | Lead arm wrist pot wiper / GND |
+| pot_base | Input (analog) | JA1 (JA7 to GND) | N15 | Lead arm base pot wiper (XADC VAUX14) |
+| pot_shoulder | Input (analog) | JA2 (JA8 to GND) | L14 | Lead arm shoulder pot wiper (XADC VAUX7) |
+| pot_elbow | Input (analog) | JA3 (JA9 to GND) | K16 | Lead arm elbow pot wiper (XADC VAUX15) |
+| pot_wrist | Input (analog) | JA4 (JA10 to GND) | K14 | Lead arm wrist pot wiper (XADC VAUX6) |
 | grip_btn | Input | JC1 | V15 | Lead arm gripper pushbutton (other side to GND, pull-up enabled) |
-| pwm_base | Output | JB1 | V8 | Follower base servo (25KG) signal |
-| pwm_shoulder | Output | JB2 | W8 | Follower shoulder servo (25KG) signal |
-| pwm_elbow | Output | JB3 | U7 | Follower elbow servo (25KG) signal |
-| pwm_wrist | Output | JB4 | V7 | Follower wrist servo (25KG) signal |
-| pwm_gripper | Output | JB7 | Y7 | Follower gripper servo (MG995) signal |
-| GND | Power | JA5 / JB5 / JC5 | n/a | Common ground with the servo supply |
-
+| pwm_base | Output | JE7 | V13 | Follower base servo (25KG) signal |
+| pwm_shoulder | Output | JE8 | U17 | Follower shoulder servo (25KG) signal |
+| pwm_elbow | Output | JE9 | T17 | Follower elbow servo (25KG) signal |
+| pwm_wrist | Output | JE10 | Y17 | Follower wrist servo (25KG) signal |
+| pwm_gripper | Output | JE1 | V12 | Follower gripper servo (MG995) signal |
+| GND | Power | JA5, JE5, JE11 | n/a | Common ground shared with the servo supply |
 
 # CAD & 3D Models
 ---
