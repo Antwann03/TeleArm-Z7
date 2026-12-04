@@ -1,6 +1,6 @@
 # TeleArm-Z7: FPGA Based Teleoperated Robotic Arm Control System
 ---
-This repository will contain project files for TeleArm-Z7, a teleoperated robotic arm developed for the Fall 2026 ECE 520: System on Chip Design course. The goal of the project is to design, build, and program a functional teleoperated robotic arm system. Where it consists of a hand operated master arm and a servo-driven slave arm that's capable of remotely grasping and manipualting objectss
+This repository contains the project files for TeleArm-Z7, a teleoperated robotic arm developed for Fall 2026 ECE 520: System on Chip Design. The project uses a Zybo Z7-10 (Zynq-7000) to read a hand-moved leader arm and drive a servo-powered follower arm that copies its motion.
 
 **Performed By:**
 - Antonio Anzora Jr
@@ -26,9 +26,9 @@ The design uses the Zynq-7000 PS-PL architecture:
 ---
 ![Block Diagram](Drawings/TeleArm-Z7%20(1).png)
 
-# Schematic 
+# Virtuoso Schematic Design 
 ---
-
+![Schematic](Linux_Virtuoso_Files/SchematicLinuxDesign.png)
 
 The schematic shows one pot input channel (repeated four times), the gripper button, and the servo power with the common ground. Servos are powered from a bench supply, never from the Pmod pins, and the supply, servo and Zybo grounds are tied together.
 
