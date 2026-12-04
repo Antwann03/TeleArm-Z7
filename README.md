@@ -23,7 +23,7 @@ The design splits tasks across the Zynq-7000's PS-PL architecture: the PL handle
 
 # Block Diagram
 ---
-
+![Block Diagram](Drawings/TeleArm-Z7%20(1).png)
 # Components Used
 ---
 | Description | Quantity | Manufacturer | Price ($) | Link |
@@ -33,6 +33,13 @@ The design splits tasks across the Zynq-7000's PS-PL architecture: the PL handle
 |MG995 Server Motor 6 Pack|1|Deego-FPV|$26.99|[Product Link](https://www.amazon.com/dp/B0D7M4LHBP?ref=ppx_yo2ov_dt_b_fed_asin_title&th=1)|
 | Rotary Potentiometer, 10kΩ Linear (COM-09939) | 4 (plus spares) | SparkFun | $1.25 | [Product Link](https://www.sparkfun.com/rotary-potentiometer-10k-ohm-linear.html) |
 | Metal Pushbutton with Wires, Momentary, 16mm Blue (COM-11967) | 1 | SparkFun | ~$8 | [Product Link](https://www.sparkfun.com/metal-pushbutton-momentary-16mm-blue.html) |
+
+
+## Software Used
+- Vivado 2023.1 (Verilog RTL, XADC Wizard, bitstream)
+- Vitis 2023.1 (C code for the ARM)
+- Fusion 360 (CAD)
+- Bambu Studio (3D printing)
 
 # Pinout Table
 ---
