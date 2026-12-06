@@ -122,7 +122,7 @@ Every module has a self-checking testbench that prints PASSED or FAILED and coun
 | `Counter_Z7_TB` | `count` goes 0, 1, 2, 3, 4 and wraps to 0 when `at_max` is high (`max_count = 4`). `count` holds when `enable = 0`. |
 | `PWM_Comparator_Z7_TB` | `PWM` is 1 while `A < B` and 0 when `A >= B`, for `B` = 5, 0 and 9. |
 | `Servo_PWM_Z7_TB` | `pwm_out` is high for 1000, 1500 and 2000 µs, repeating every 20000 µs (50 Hz). Run for 200 ms. |
-| `POT_Scaler_Z7_TB` or `POT Z7`| `raw` = 0, 2048, 4095 gives `pulse_us` = 1300, 1550, 1799. |
+| `POT_Scaler_Z7_TB` or `POT Z7_TB`| `raw` = 0, 2048, 4095 gives `pulse_us` = 1300, 1550, 1799. |
 
 
 **Counter Z7 Simulation**
