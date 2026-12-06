@@ -97,27 +97,45 @@ The schematic shows one pot input channel (repeated four times), the gripper but
  
 # Software Design (PS)
 ---
-*(Fill in once the PS works. If it does not, replace this section with a short "planned design" description and label it future work.)*
- 
-- Bare-metal C application on the Cortex-A9 (standalone OS, no Linux).
-- Reads four 12-bit pot values and the button state from the PL through AXI GPIO (`xgpio` driver).
-- Prints them over the PS UART at 115200 baud.
-- No custom AXI IP or driver: standard AXI GPIO was enough for four values and a button bit.
+IP:TBA
  
 # Verification and Testing
 ---
-Each block was tested alone before the next was added.
+**Custom RTL modules:**
  
-| Step | What was tested | Result |
-|------|-----------------|--------|
-| 1 | PWM generator in simulation (testbench) | 20 ms period, correct pulse width |
-| 2 | One servo on hardware with fixed pulse widths | Moves to set positions |
-| 3 | XADC reading of one pot | LEDs sweep as the pot turns |
-| 4 | One pot controlling one servo | Servo follows the pot |
-| 5 | Debounced button driving the gripper | Opens and closes |
-| 6 | Multiple joints together | (fill in which joints work) |
+| Module | Purpose |
+|--------|---------|
+| `Counter_Z7` | Parameterized counter (`WIDTH`) with enable, synchronous active-low reset, a `max_count` input and an `at_max` flag. It wraps to 0 after `max_count`. |
+| `PWM_Comparator_Z7` | Compares `A` (period count) with `B` (pulse width in µs). The PWM output is high while `A < B`. |
+| `Servo_PWM_Z7` | One servo PWM generator. Counter 1 counts 0 to 124 on the 125 MHz clock to make a 1 µs tick, counter 2 counts 0 to 19999 on each tick to make the 20 ms (50 Hz) period, and the comparator makes `pwm_out` from `pulse_us`. |
+| `POT_Scaler_Z7` or `POT_Z7` | Scales one 12-bit pot reading (0 to 4095) to a pulse width: `pulse_us = MIN_US + (raw × RANGE) >> 12` (1300 to 1799 µs with the default `MIN_US` and `RANGE`). Combinational, no clock. |
+| `TOP` | XADC read logic, per-channel averaging filters, button debounce, four `POT_Scaler_Z7` instances and five `Servo_PWM_Z7` instances (one per servo). |
  
-**Problems found and fixed**
-- No common ground: servos did not move until the supply, servos and Zybo grounds were tied together.
-- Floating XADC inputs: unwired channels made servos twitch; wiring them (or tying them to GND) stopped it.
-- Servo power and range: an overheated servo was replaced, and the gripper range was narrowed.
+ 
+
+**Simulation results (Vivado XSim)**
+ 
+Every module has a self-checking testbench that prints PASSED or FAILED and counts errors.
+ 
+| Testbench | What the waveform and console show |
+|-----------|------------------------------------|
+| `Counter_Z7_TB` | `count` goes 0, 1, 2, 3, 4 and wraps to 0 when `at_max` is high (`max_count = 4`). `count` holds when `enable = 0`. |
+| `PWM_Comparator_Z7_TB` | `PWM` is 1 while `A < B` and 0 when `A >= B`, for `B` = 5, 0 and 9. |
+| `Servo_PWM_Z7_TB` | `pwm_out` is high for 1000, 1500 and 2000 µs, repeating every 20000 µs (50 Hz). Run for 200 ms. |
+| `POT_Scaler_Z7_TB` or `POT Z7`| `raw` = 0, 2048, 4095 gives `pulse_us` = 1300, 1550, 1799. |
+
+
+**Counter Z7 Simulation**
+![Counter_Z7 simulation](screenshots/TB_Simu_Photos/Counter_Z7_TB_Simu.png)
+
+**PWM Comparator Z7 Simulation**
+![PWM_Comparator_Z7 simulation](screenshots/TB_Simu_Photos/PWM_Comparator_Z7_TB_Simu.png)
+
+**Servo PWM Z7 Simulation**
+![Servo_PWM_Z7 simulation, 20 ms period with three pulse widths](screenshots/TB_Simu_Photos/Servo_PWM_Z7_TB_Simu.png)
+ **POT Scaler Z7 Simulation**
+![POT_Scaler_Z7 simulation](screenshots/TB_Simu_Photos/POT_Scaler_Z7_TB_Simu.png)
+
+**TOP Z7 Simulation**
+
+IP: TBA
