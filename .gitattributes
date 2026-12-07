@@ -1,0 +1,3 @@
+*.v linguist-language=Verilog
+*.xdc linguist-detectable=false
+*.tex linguist-detectable=false
