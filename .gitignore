@@ -1,0 +1,17 @@
+*.runs/
+*.cache/
+*.gen/
+*.sim/
+*.ip_user_files/
+*.hw/
+*.jou
+*.log
+*.xpr
+Debug/
+Release/
+export/
+build/
+.metadata/
+.sdk/
+TeleArmZ7_aaj_Vitis/TeleArmZ7_platform/
+TeleArmZ7_aaj_Vitis/TeleArmZ7_platform/
