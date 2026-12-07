@@ -15,3 +15,5 @@ build/
 .sdk/
 TeleArmZ7_aaj_Vitis/TeleArmZ7_platform/
 TeleArmZ7_aaj_Vitis/TeleArmZ7_platform/
+*.mov
+Demos/
