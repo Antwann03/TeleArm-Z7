@@ -17,8 +17,7 @@ TeleArm-Z7 is a teleoperated robotic arm built around a leader/follower architec
 The design uses the Zynq-7000 PS-PL architecture:
  
 - **PL (hardware):** the XADC sequencer reads four channels, a fixed-point averaging filter smooths each reading, a scaler turns it into a servo pulse width, and five parallel PWM generators (50 Hz, 1 µs resolution) drive the servos. A debounce circuit handles the gripper button. This work is timing-critical, so it runs in hardware, where every servo signal is generated in parallel and independent of software timing.
-- **PS (software):** bare-metal C on the ARM core reads the pot values and button state from the PL over AXI GPIO and prints them over UART for debugging. (Status: in progress.)
- 
+- **PS (software):** bare-metal C on the ARM core reads the pot values and button state from the PL over AXI GPIO and prints them over UART for debugging.
 **Signal path for one joint:** pot angle → voltage (0 to about 0.9 V) → XADC (12-bit) → averaging filter → pulse width (`MIN_US + reading × RANGE / 4096`) → PWM generator → servo angle.
 
 
@@ -26,6 +25,10 @@ The design uses the Zynq-7000 PS-PL architecture:
 ---
 ![Block Diagram](Drawings/TeleArm-Z7%20(1).png)
 
+**Vivado block design (PS side):**
+![Block Design](screenshots/TB_Simu_Photos/BlockDesign_PS.png)
+
+The ARM reads the PL pot values and the button state through a dual-channel AXI GPIO. Servo PWM stays in the PL.
 # Virtuoso Schematic Design 
 ---
 ![Schematic](Linux_Virtuoso_Files/SchematicLinuxDesign.png)
@@ -73,45 +76,42 @@ The schematic shows one pot input channel (repeated four times), the gripper but
 # Hardware Design (PL)
 ---
 **Custom RTL modules:**
- 
+
 | Module | Purpose |
 |--------|---------|
-| `counter` | Parameterized counter with enable and max value |
-| `pwm_comparator` | Compares the period count to the pulse width to make the PWM output |
-| `servo_pwm` | Two cascaded counters (1 µs tick, 20 ms period) plus a comparator |
-| `POT_cont` | Scales the 12-bit pot reading to a pulse width (`MIN_US`, `RANGE` per joint) |
-| `top` | XADC read logic, per-channel filters, button debounce, five PWM generators |
- 
-**Xilinx/AMD IP used:** XADC Wizard (four-channel sequencer, DRP interface). *(Add ZYNQ7 Processing System and AXI GPIO if the block design is built.)*
- 
+| `Counter_Z7` | Parameterized counter with enable and max value |
+| `PWM_Comparator_Z7` | PWM output is high while the period count is below the pulse width |
+| `Servo_PWM_Z7` | Two cascaded counters (1 µs tick, 20 ms period) plus a comparator |
+| `POT_Scaler_Z7` (file `POT_Z7.v`) | Scales the 12-bit pot reading to a pulse width (`MIN_US`, `RANGE`) |
+| `TOP_Z7` | Power-on reset, XADC read logic, per-channel filters, button debounce, five PWM generators, PS interface |
+
+**Xilinx/AMD IP used:** XADC Wizard (four-channel sequencer, DRP interface), ZYNQ7 Processing System, AXI GPIO (dual channel, 32-bit inputs), AXI Interconnect, Processor System Reset.
+
 **Clock:** 125 MHz system clock (pin K17), also used as the XADC DCLK.
- 
-**Resource utilization (from Vivado, after implementation):**
- 
+
+**Resource utilization (Vivado, after implementation):**
+
 | LUTs | FFs | BRAMs | DSPs |
 |------|-----|-------|------|
-| (fill in) | (fill in) | (fill in) | (fill in) | 
--  FIL IN LATER
- 
-**Timing:** (fill in WNS, TNS and WHS from the timing summary, and state whether the 125 MHz constraint is met.)
- 
+| 191 (1.09%) | 203 (0.58%) | 0 | 4 (5%) |
+
+![Utilization and timing](screenshots/TB_Simu_Photos/ResourceReport.png)
+
+**Timing:** the 125 MHz constraint is met. WNS +2.011 ns, TNS 0.000, WHS +0.179 ns, THS 0.000, 0 failed routes. Total on-chip power 0.121 W.
 # Software Design (PS)
 ---
-IP:TBA
- 
+Bare-metal C on the ARM Cortex-A9, built in Vitis 2023.1 (standalone BSP). The PL packs the four 12-bit pot readings and the button state into two 32-bit words, and the ARM reads them over a dual-channel AXI GPIO using the stock Xilinx `XGpio` driver (no custom AXI IP, so no custom driver). It prints the decoded values over UART at 115200 baud. The PS only monitors; servo control stays in the PL.
+
+Source: `TeleArmZ7_aaj_Vitis/src/helloworld.c`. To rebuild, create a platform from `hw/TeleArmZ7.xsa` (standalone, `ps7_cortexa9_0`), create a Hello World application, and replace its source with that file.
+
+![Vitis code](screenshots/TB_Simu_Photos/VitisCodeExampleUse.png)
+![Vitis code, decode and print](screenshots/TB_Simu_Photos/VitisCodeExampleUse2.png)
+
+**UART output:**
+![UART output](screenshots/TB_Simu_Photos/VitisTerminal_PS.png)
+
 # Verification and Testing
----
-**Custom RTL modules:**
- 
-| Module | Purpose |
-|--------|---------|
-| `Counter_Z7` | Parameterized counter (`WIDTH`) with enable, synchronous active-low reset, a `max_count` input and an `at_max` flag. It wraps to 0 after `max_count`. |
-| `PWM_Comparator_Z7` | Compares `A` (period count) with `B` (pulse width in µs). The PWM output is high while `A < B`. |
-| `Servo_PWM_Z7` | One servo PWM generator. Counter 1 counts 0 to 124 on the 125 MHz clock to make a 1 µs tick, counter 2 counts 0 to 19999 on each tick to make the 20 ms (50 Hz) period, and the comparator makes `pwm_out` from `pulse_us`. |
-| `POT_Scaler_Z7` or `POT_Z7` | Scales one 12-bit pot reading (0 to 4095) to a pulse width: `pulse_us = MIN_US + (raw × RANGE) >> 12` (1300 to 1799 µs with the default `MIN_US` and `RANGE`). Combinational, no clock. |
-| `TOP` | XADC read logic, per-channel averaging filters, button debounce, four `POT_Scaler_Z7` instances and five `Servo_PWM_Z7` instances (one per servo). |
- 
- 
+--- 
 
 **Simulation results (Vivado XSim)**
  
@@ -133,9 +133,29 @@ Every module has a self-checking testbench that prints PASSED or FAILED and coun
 
 **Servo PWM Z7 Simulation**
 ![Servo_PWM_Z7 simulation, 20 ms period with three pulse widths](screenshots/TB_Simu_Photos/Servo_PWM_Z7_TB_Simu.png)
+
  **POT Scaler Z7 Simulation**
 ![POT_Scaler_Z7 simulation](screenshots/TB_Simu_Photos/POT_Scaler_Z7_TB_Simu.png)
 
-**TOP Z7 Simulation**
 
-IP: TBA
+**Strategy:** bottom-up. Each module has a self-checking testbench, then the full design was checked for timing in Vivado, then tested on the Zybo (button first using LD0, then the pots and servos, then the PS over UART).
+
+**Hardware tests:** the button closes the gripper and lights LD0, each pot moves its servo, and the ARM prints the live pot and button values over UART (see Software Design).
+
+**Bugs found and fixed:**
+- A 14-bit period counter gave a 3.6 ms period instead of 20 ms, so it was widened to 15 bits.
+- A 1-bit product wire in the pot scaler was widened to 27 bits.
+- The button wasn't closing the gripper. LD0 showed the logic worked, which isolated the fault to the wiring (the common pin wasn't connected to GND).
+
+# Repository Structure
+---
+- `TeleArmZ7_aaj_vivado/new/`: Verilog sources (`POT_Z7.v` contains `POT_Scaler_Z7`)
+- `TeleArmZ7_aaj_vivado/sim_1/`: testbenches
+- `TeleArmZ7_aaj_vivado/constrs_1/`: XDC constraints
+- `TeleArmZ7_aaj_Vitis/src/`: ARM application (`helloworld.c`)
+- `screenshots/`: simulation, block design, report and UART images
+- `TeleArm_Z7_Copy.xsa`: the bitstream
+
+# Demo
+---
+TBA
