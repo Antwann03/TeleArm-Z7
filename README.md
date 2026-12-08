@@ -108,7 +108,7 @@ Source: `TeleArmZ7_aaj_Vitis/src/helloworld.c`. To rebuild, create a platform fr
 ![Vitis code, decode and print](screenshots/TB_Simu_Photos/VitisCodeExampleUse2.png)
 
 **UART output:**
-![UART output](screenshots/TB_Simu_Photos/VitisTerminal_PS.png)
+![UART output](screenshots/TB_Simu_Photos/VitisTerminal_PS_other.png)
 
 # Verification and Testing
 --- 
@@ -154,8 +154,20 @@ Every module has a self-checking testbench that prints PASSED or FAILED and coun
 - `TeleArmZ7_aaj_vivado/constrs_1/`: XDC constraints
 - `TeleArmZ7_aaj_Vitis/src/`: ARM application (`helloworld.c`)
 - `screenshots/`: simulation, block design, report and UART images
-- `TeleArm_Z7_Copy.xsa`: the bitstream
+- `TeleArm_Z7_Copy.xsa`: exported hardware platform (includes the bitstream); used to build the Vitis platform
 
 # Demo
 ---
-TBA
+[YouTube Link Demo Video](https://youtu.be/Q2A0eT7UGUg)
+
+**Leader arm (potentiometers):**
+![Leader arm](Demos/LeaderArmZ7.jpeg)
+
+**Follower arm (servos):**
+![Follower arm](Demos/FollowerArmZ7.jpeg)
+
+**Follower arm, extended:**
+![Follower arm extended](Demos/FollowerArmZ7_Extended.jpeg)
+
+**Follower arm, posed:**
+![Follower arm posed](Demos/FollowerArmZ7_Posed.jpeg)
